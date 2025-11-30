@@ -1,0 +1,2745 @@
+{
+  "info": {
+    "name": "Multi-School Management API",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Complete API collection for Multi-School Management System with JWT authentication, role-based access, and CRUD operations for schools, students, staff, fees, salary, and attendance management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1/school",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register School",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_name\": \"Green Valley School\",\n  \"mobile\": \"9876543210\",\n  \"username\": \"greenvalley_admin\",\n  \"password\": \"SecurePass123!\",\n  \"password2\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register-school/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register-school", ""]
+            },
+            "description": "Register a new school with school_admin user. School starts as inactive until superuser activates subscription."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.access);",
+                  "    pm.collectionVariables.set(\"refresh_token\", jsonData.refresh);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"greenvalley_admin\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login", ""]
+            },
+            "description": "Login with username and password. Returns JWT access and refresh tokens. Auto-saves tokens to collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "profile", ""]
+            },
+            "description": "Get current authenticated user's profile details."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"access_token\", jsonData.access);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/token/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "token", "refresh", ""]
+            },
+            "description": "Get new access token using refresh token. Auto-saves new access token."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout", ""]
+            },
+            "description": "Logout and blacklist the refresh token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints for registration, login, logout, and token management."
+    },
+    {
+      "name": "Dashboards",
+      "item": [
+        {
+          "name": "Superuser Dashboard",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/superuser/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "superuser", ""]
+            },
+            "description": "Dashboard for superuser with system-wide statistics."
+          },
+          "response": []
+        },
+        {
+          "name": "School Admin Dashboard",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/school-admin/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "school-admin", ""]
+            },
+            "description": "Dashboard for school admin with school-specific statistics."
+          },
+          "response": []
+        },
+        {
+          "name": "Staff Dashboard",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/staff/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "staff", ""]
+            },
+            "description": "Dashboard for staff with salary and attendance information."
+          },
+          "response": []
+        },
+        {
+          "name": "Student Dashboard",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/student/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "student", ""]
+            },
+            "description": "Dashboard for student with fee records information."
+          },
+          "response": []
+        }
+      ],
+      "description": "Role-based dashboard endpoints with statistics and analytics."
+    },
+    {
+      "name": "Schools Management (Superuser)",
+      "item": [
+        {
+          "name": "List All Schools",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "active",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Green",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "-created_at",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of all schools with filtering, searching, and ordering options."
+          },
+          "response": []
+        },
+        {
+          "name": "Create School",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sunrise Academy\",\n  \"mobile\": \"9988776655\",\n  \"subscription_start\": null,\n  \"subscription_end\": null,\n  \"active\": false,\n  \"payment_amount\": null,\n  \"last_payment_date\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schools/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ""]
+            },
+            "description": "Create a new school (starts as inactive until subscription is activated)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get School Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific school."
+          },
+          "response": []
+        },
+        {
+          "name": "Update School (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Green Valley School Updated\",\n  \"mobile\": \"9876543210\",\n  \"subscription_start\": \"2025-11-01\",\n  \"subscription_end\": \"2025-12-01\",\n  \"active\": true,\n  \"payment_amount\": \"30000.00\",\n  \"last_payment_date\": \"2025-11-01\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schools/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of school details (all fields required)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update School (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9999999999\",\n  \"active\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schools/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of school details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete School",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a school permanently."
+          },
+          "response": []
+        },
+        {
+          "name": "Start/Renew Subscription",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscription_start\": \"2025-11-01\",\n  \"subscription_end\": \"2026-11-01\",\n  \"payment_amount\": 30000.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/schools/:id/start-subscription/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", "start-subscription", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Activate or renew school subscription with start and end dates."
+          },
+          "response": []
+        },
+        {
+          "name": "End Subscription",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/:id/end-subscription/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", ":id", "end-subscription", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Immediately deactivate school subscription."
+          },
+          "response": []
+        },
+        {
+          "name": "List Inactive Schools",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/inactive/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", "inactive", ""]
+            },
+            "description": "Get paginated list of all inactive schools."
+          },
+          "response": []
+        },
+        {
+          "name": "List Expiring Soon",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/expiring-soon/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", "expiring-soon", ""]
+            },
+            "description": "Get schools with subscriptions expiring within 7 days."
+          },
+          "response": []
+        },
+        {
+          "name": "List Expired Schools",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/schools/expired/",
+              "host": ["{{base_url}}"],
+              "path": ["schools", "expired", ""]
+            },
+            "description": "Get all schools with expired subscriptions (past end date)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Schools management endpoints - Superuser only. Includes CRUD operations and subscription management."
+    },
+    {
+      "name": "ClassRoom Management (School Admin)",
+      "item": [
+        {
+          "name": "List All ClassRooms",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "section",
+                  "value": "A",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Class 10",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "name",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of school's classrooms with student count, filtering, and searching."
+          },
+          "response": []
+        },
+        {
+          "name": "Create ClassRoom",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Class 11\",\n  \"section\": \"A\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/classrooms/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ""]
+            },
+            "description": "Create a new classroom. Prevents duplicate class-section combinations."
+          },
+          "response": []
+        },
+        {
+          "name": "Get ClassRoom Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific classroom with student count."
+          },
+          "response": []
+        },
+        {
+          "name": "Update ClassRoom (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Class 10\",\n  \"section\": \"C\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/classrooms/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of classroom details. Prevents duplicate class-section combinations."
+          },
+          "response": []
+        },
+        {
+          "name": "Update ClassRoom (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"section\": \"D\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/classrooms/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of classroom details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete ClassRoom",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a classroom permanently. Prevents deletion if classroom has enrolled students."
+          },
+          "response": []
+        },
+        {
+          "name": "List ClassRooms with Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/with-students/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", "with-students", ""]
+            },
+            "description": "Get classrooms that have at least one student enrolled."
+          },
+          "response": []
+        },
+        {
+          "name": "List Empty ClassRooms",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/empty/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", "empty", ""]
+            },
+            "description": "Get empty classrooms (no students enrolled)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get ClassRoom Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/classrooms/:id/students/",
+              "host": ["{{base_url}}"],
+              "path": ["classrooms", ":id", "students", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get all students enrolled in a specific classroom."
+          },
+          "response": []
+        }
+      ],
+      "description": "ClassRoom management endpoints - School Admin and Staff (read-only). Includes CRUD operations and student tracking."
+    },
+    {
+      "name": "Student Management (School Admin)",
+      "item": [
+        {
+          "name": "List All Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["students", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "classroom",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "enrollment_status",
+                  "value": "active",
+                  "disabled": true
+                },
+                {
+                  "key": "gender",
+                  "value": "male",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "GVS2025",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "first_name",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of school's students with filtering, searching, and ordering."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classroom\": 1,\n  \"admission_no\": \"GVS2025150\",\n  \"first_name\": \"Priya\",\n  \"last_name\": \"Kumar\",\n  \"dob\": \"2011-03-20\",\n  \"gender\": \"female\",\n  \"mobile\": \"9988776655\",\n  \"address\": \"456 Park Avenue, Mumbai\",\n  \"parent_guardian_name\": \"Mrs. Anjali Kumar\",\n  \"parent_guardian_contact\": \"9988776656\",\n  \"enrollment_status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ""]
+            },
+            "description": "Create a new student. Prevents duplicate admission numbers within school."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific student."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classroom\": 2,\n  \"admission_no\": \"GVS2025001\",\n  \"first_name\": \"Rahul\",\n  \"last_name\": \"Sharma\",\n  \"dob\": \"2010-05-15\",\n  \"gender\": \"male\",\n  \"mobile\": \"9876543210\",\n  \"address\": \"123 Main Street, New Delhi\",\n  \"parent_guardian_name\": \"Mr. Suresh Sharma\",\n  \"parent_guardian_contact\": \"9876543211\",\n  \"enrollment_status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of student details. Prevents duplicate admission numbers."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9999888877\",\n  \"enrollment_status\": \"inactive\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of student details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a student permanently. Prevents deletion if student has user account or fee records."
+          },
+          "response": []
+        },
+        {
+          "name": "List Active Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/active/",
+              "host": ["{{base_url}}"],
+              "path": ["students", "active", ""]
+            },
+            "description": "Get all students with active enrollment status."
+          },
+          "response": []
+        },
+        {
+          "name": "List Inactive Students",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/inactive/",
+              "host": ["{{base_url}}"],
+              "path": ["students", "inactive", ""]
+            },
+            "description": "Get all students with inactive enrollment status."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User for Student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rahul_sharma_gvs\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/:id/create-user/",
+              "host": ["{{base_url}}"],
+              "path": ["students", ":id", "create-user", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Create login credentials for a student to access their fee records."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Students by Classroom",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/students/by-classroom/?classroom_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["students", "by-classroom", ""],
+              "query": [
+                {
+                  "key": "classroom_id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "List all students in a specific classroom."
+          },
+          "response": []
+        }
+      ],
+      "description": "Student management endpoints - School Admin (full CRUD), Staff (read-only), Students (own record only)."
+    },
+    {
+      "name": "Staff Management (School Admin)",
+      "item": [
+        {
+          "name": "List All Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "employment_status",
+                  "value": "active",
+                  "disabled": true
+                },
+                {
+                  "key": "designation",
+                  "value": "Teacher",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "John",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "name",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of school's staff with filtering, searching, and ordering."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Rajesh Kumar\",\n  \"designation\": \"Senior Teacher\",\n  \"qualifications\": \"M.Sc., B.Ed.\",\n  \"mobile\": \"9876543210\",\n  \"joining_date\": \"2020-06-15\",\n  \"employment_status\": \"active\",\n  \"monthly_salary\": 45000.00,\n  \"bank_account_no\": \"1234567890\",\n  \"bank_name\": \"State Bank of India\",\n  \"ifsc_code\": \"SBIN0001234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staff/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ""]
+            },
+            "description": "Create a new staff member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Staff Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific staff member."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Staff (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Rajesh Kumar\",\n  \"designation\": \"Head Teacher\",\n  \"qualifications\": \"M.Sc., B.Ed., Ph.D.\",\n  \"mobile\": \"9876543210\",\n  \"joining_date\": \"2020-06-15\",\n  \"employment_status\": \"active\",\n  \"monthly_salary\": 55000.00,\n  \"bank_account_no\": \"1234567890\",\n  \"bank_name\": \"State Bank of India\",\n  \"ifsc_code\": \"SBIN0001234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staff/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of staff details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Staff (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"9999888877\",\n  \"employment_status\": \"resigned\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staff/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of staff details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a staff member permanently. Prevents deletion if staff has salary records or attendance."
+          },
+          "response": []
+        },
+        {
+          "name": "List Active Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff/active/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", "active", ""]
+            },
+            "description": "Get all staff members with active employment status."
+          },
+          "response": []
+        },
+        {
+          "name": "List Resigned Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/staff/resigned/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", "resigned", ""]
+            },
+            "description": "Get all staff members with resigned employment status."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User for Staff",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rajesh_kumar_gvs\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/staff/:id/create-user/",
+              "host": ["{{base_url}}"],
+              "path": ["staff", ":id", "create-user", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Create login credentials for a staff member to access their salary and attendance records."
+          },
+          "response": []
+        }
+      ],
+      "description": "Staff management endpoints - School Admin (full CRUD), Staff (own record only)."
+    },
+    {
+      "name": "FeeRecord Management (School Admin + Students)",
+      "item": [
+        {
+          "name": "List All Fee Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "month",
+                  "value": "11",
+                  "disabled": true
+                },
+                {
+                  "key": "year",
+                  "value": "2025",
+                  "disabled": true
+                },
+                {
+                  "key": "academic_year",
+                  "value": "2025-2026",
+                  "disabled": true
+                },
+                {
+                  "key": "paid",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "student",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "John",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "-year",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of fee records with filtering, searching, and ordering."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Fee Record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": 1,\n  \"month\": 11,\n  \"year\": 2025,\n  \"academic_year\": \"2025-2026\",\n  \"total_amount\": 5000.00,\n  \"fee_components\": {\n    \"tuition\": 3000.00,\n    \"transport\": 1000.00,\n    \"library\": 500.00,\n    \"sports\": 500.00\n  },\n  \"late_fee\": 0.00,\n  \"discount\": 0.00,\n  \"paid\": false,\n  \"notes\": \"November 2025 fee\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/fee-records/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ""]
+            },
+            "description": "Create a new fee record for a student."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Fee Record Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific fee record including final amount calculation."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Fee Record (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": 1,\n  \"month\": 11,\n  \"year\": 2025,\n  \"academic_year\": \"2025-2026\",\n  \"total_amount\": 5500.00,\n  \"fee_components\": {\n    \"tuition\": 3500.00,\n    \"transport\": 1000.00,\n    \"library\": 500.00,\n    \"sports\": 500.00\n  },\n  \"late_fee\": 100.00,\n  \"discount\": 200.00,\n  \"paid\": false,\n  \"notes\": \"Updated fee with late fee and discount\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/fee-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of fee record details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Fee Record (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"late_fee\": 100.00,\n  \"notes\": \"Late payment fee added\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/fee-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of fee record details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Fee Record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a fee record permanently."
+          },
+          "response": []
+        },
+        {
+          "name": "List Unpaid Fee Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/unpaid/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", "unpaid", ""]
+            },
+            "description": "Get all fee records that have not been paid yet."
+          },
+          "response": []
+        },
+        {
+          "name": "List Paid Fee Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/paid/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", "paid", ""]
+            },
+            "description": "Get all fee records that have been paid."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Fee as Paid",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_mode\": \"cash\",\n  \"paid_on\": \"2025-11-02\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/fee-records/:id/mark-paid/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", ":id", "mark-paid", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Mark a fee record as paid with payment details. Payment modes: cash, online, cheque, card."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Fees (Student)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/fee-records/my-fees/",
+              "host": ["{{base_url}}"],
+              "path": ["fee-records", "my-fees", ""]
+            },
+            "description": "Get fee records for the logged-in student. Only accessible by students."
+          },
+          "response": []
+        }
+      ],
+      "description": "Fee record management endpoints - School Admin (full CRUD), Staff (read-only), Students (own fees only via my-fees)."
+    },
+    {
+      "name": "SalaryRecord Management (School Admin + Staff View)",
+      "item": [
+        {
+          "name": "List All Salary Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "month",
+                  "value": "11",
+                  "disabled": true
+                },
+                {
+                  "key": "year",
+                  "value": "2025",
+                  "disabled": true
+                },
+                {
+                  "key": "paid",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "staff",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "payment_mode",
+                  "value": "cash",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "John",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "-year",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of salary records with filtering, searching, and ordering."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Salary Record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staff\": 1,\n  \"month\": 11,\n  \"year\": 2025,\n  \"base_salary\": 50000.00,\n  \"allowances\": {\n    \"hra\": 10000.00,\n    \"da\": 5000.00,\n    \"transport\": 2000.00\n  },\n  \"deductions\": {\n    \"pf\": 3000.00,\n    \"tax\": 2000.00\n  },\n  \"bonuses\": 5000.00,\n  \"paid\": false,\n  \"notes\": \"November 2025 salary\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/salary-records/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ""]
+            },
+            "description": "Create a new salary record for a staff member."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Salary Record Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific salary record including net salary calculation."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Salary Record (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staff\": 1,\n  \"month\": 11,\n  \"year\": 2025,\n  \"base_salary\": 55000.00,\n  \"allowances\": {\n    \"hra\": 12000.00,\n    \"da\": 5000.00,\n    \"transport\": 2000.00\n  },\n  \"deductions\": {\n    \"pf\": 3000.00,\n    \"tax\": 2500.00\n  },\n  \"bonuses\": 5000.00,\n  \"paid\": false,\n  \"notes\": \"Updated November 2025 salary\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/salary-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of salary record details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Salary Record (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bonuses\": 7000.00,\n  \"notes\": \"Performance bonus added\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/salary-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of salary record details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Salary Record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete a salary record permanently."
+          },
+          "response": []
+        },
+        {
+          "name": "List Unpaid Salary Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/unpaid/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", "unpaid", ""]
+            },
+            "description": "Get all salary records that have not been paid yet."
+          },
+          "response": []
+        },
+        {
+          "name": "List Paid Salary Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/paid/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", "paid", ""]
+            },
+            "description": "Get all salary records that have been paid."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Salary as Paid",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_mode\": \"online\",\n  \"paid_on\": \"2025-11-05\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/salary-records/:id/mark-paid/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", ":id", "mark-paid", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Mark a salary record as paid with payment details. Payment modes: cash, online, cheque, card."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Salary (Staff)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/salary-records/my-salary/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", "my-salary", ""]
+            },
+            "description": "Get salary records for the logged-in staff member. Only accessible by staff."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Monthly Salaries",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": 11,\n  \"year\": 2025,\n  \"allowances\": {\n    \"hra\": 5000.00,\n    \"da\": 3000.00\n  },\n  \"deductions\": {\n    \"pf\": 2000.00,\n    \"tax\": 1000.00\n  },\n  \"bonuses\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/salary-records/generate-monthly/",
+              "host": ["{{base_url}}"],
+              "path": ["salary-records", "generate-monthly", ""]
+            },
+            "description": "Bulk generate salary records for all active staff members for a specific month. Prevents duplicates."
+          },
+          "response": []
+        }
+      ],
+      "description": "Salary record management endpoints - School Admin (full CRUD), Staff (own salary only via my-salary)."
+    },
+    {
+      "name": "Attendance Management (School Admin + Staff View)",
+      "item": [
+        {
+          "name": "List All Attendance Records",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "20"
+                },
+                {
+                  "key": "date",
+                  "value": "2025-11-02",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "present",
+                  "disabled": true
+                },
+                {
+                  "key": "staff",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "John",
+                  "disabled": true
+                },
+                {
+                  "key": "ordering",
+                  "value": "-date",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get paginated list of attendance records with filtering, searching, and ordering."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Attendance",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staff\": 1,\n  \"date\": \"2025-11-02\",\n  \"status\": \"present\",\n  \"hours_worked\": 8,\n  \"notes\": \"Regular attendance\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ""]
+            },
+            "description": "Mark attendance for a staff member. Prevents duplicate for same staff on same date."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Attendance Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Get detailed information about a specific attendance record."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Attendance (Full)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staff\": 1,\n  \"date\": \"2025-11-02\",\n  \"status\": \"half_day\",\n  \"hours_worked\": 4,\n  \"notes\": \"Left early - medical appointment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Full update of attendance record details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Attendance (Partial)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"overtime\",\n  \"hours_worked\": 10,\n  \"notes\": \"Overtime work\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Partial update of attendance record details (only send fields to update)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Attendance Record",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/:id/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", ":id", ""],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Delete an attendance record permanently."
+          },
+          "response": []
+        },
+        {
+          "name": "Today's Attendance",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/today/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "today", ""]
+            },
+            "description": "Get all attendance records for today's date."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Bulk Attendance",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2025-11-02\",\n  \"status\": \"present\",\n  \"staff_ids\": [1, 2, 3, 4, 5],\n  \"hours_worked\": 8,\n  \"notes\": \"Bulk attendance marking\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/mark-bulk/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "mark-bulk", ""]
+            },
+            "description": "Mark attendance for multiple staff members at once. Prevents duplicates."
+          },
+          "response": []
+        },
+        {
+          "name": "Monthly Attendance Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/monthly-summary/?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "monthly-summary", ""],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "staff",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Get monthly attendance summary with statistics and staff-wise breakdown."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Attendance (Staff)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/my-attendance/",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "my-attendance", ""]
+            },
+            "description": "Get attendance records for the logged-in staff member. Only accessible by staff."
+          },
+          "response": []
+        }
+      ],
+      "description": "Attendance management endpoints - School Admin (full CRUD + bulk operations), Staff (own attendance only via my-attendance)."
+    }
+  ]
+}
